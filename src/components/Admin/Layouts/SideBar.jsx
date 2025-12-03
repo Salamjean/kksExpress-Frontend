@@ -123,7 +123,7 @@ export default function SideBar() {
             aria-controls="collapsePages"
           >
             <i className="fas fa-fw fa-folder"></i>
-            <span>Pages</span>
+            <span>Livraison</span>
           </a>
           <div
             id="collapsePages"
@@ -132,23 +132,12 @@ export default function SideBar() {
             data-parent="#accordionSidebar"
           >
             <div className="bg-white py-2 collapse-inner rounded">
-              <h6 className="collapse-header">Login Screens:</h6>
-              <a className="collapse-item" href="login.html">
-                Login
+              <h6 className="collapse-header">Livraison</h6>
+              <a className="collapse-item" href="/admin/livraisons/en-attente">
+                Livraison en attente
               </a>
-              <a className="collapse-item" href="register.html">
-                Register
-              </a>
-              <a className="collapse-item" href="forgot-password.html">
-                Forgot Password
-              </a>
-              <div className="collapse-divider"></div>
-              <h6 className="collapse-header">Other Pages:</h6>
-              <a className="collapse-item" href="404.html">
-                404 Page
-              </a>
-              <a className="collapse-item" href="blank.html">
-                Blank Page
+              <a className="collapse-item" href="/admin/livraisons/effectuees">
+                Livraison effectuée
               </a>
             </div>
           </div>

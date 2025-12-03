@@ -19,29 +19,24 @@ export const useAdminScripts = () => {
 
     // 1. Initialiser jQuery
     const initJQuery = () => {
-      console.log('✅ jQuery loaded');
       // jQuery est maintenant disponible via window.$
     };
 
     // 2. Initialiser Bootstrap
     const initBootstrap = () => {
-      console.log('✅ Bootstrap loaded');
       // Bootstrap s'initialise automatiquement avec jQuery
     };
 
     // 3. Initialiser jQuery Easing
     const initJQueryEasing = () => {
-      console.log('✅ jQuery Easing loaded');
       // jQuery Easing est maintenant disponible
     };
 
     // 4. Initialiser SB Admin 2
     const initSBAdmin2 = () => {
       if (window.$ && $.fn) {
-        console.log('✅ SB Admin 2 scripts initialized');
-        
         // Sidebar Toggle
-        $('#sidebarToggle, #sidebarToggleTop').on('click', function(e) {
+        $('#sidebarToggle, #sidebarToggleTop').on('click', function (e) {
           $('body').toggleClass('sidebar-toggled');
           $('.sidebar').toggleClass('toggled');
           if ($('.sidebar').hasClass('toggled')) {
@@ -50,7 +45,7 @@ export const useAdminScripts = () => {
         });
 
         // Close modal when clicking outside
-        $(document).on('click', function(e) {
+        $(document).on('click', function (e) {
           if ($(e.target).is('#sidebarToggle, #sidebarToggleTop, .sidebar')) {
             return;
           }
@@ -61,14 +56,14 @@ export const useAdminScripts = () => {
         });
 
         // Prevent closing dropdown when clicking inside
-        $(document).on('click', '.dropdown-menu', function(e) {
+        $(document).on('click', '.dropdown-menu', function (e) {
           e.stopPropagation();
         });
 
         // Smooth scrolling using jQuery easing
-        $('a.js-scroll-trigger[href*="#"]:not([href="#"])').on('click', function() {
-          if (location.pathname.replace(/^\//, '') === this.pathname.replace(/^\//, '') && 
-              location.hostname === this.hostname) {
+        $('a.js-scroll-trigger[href*="#"]:not([href="#"])').on('click', function () {
+          if (location.pathname.replace(/^\//, '') === this.pathname.replace(/^\//, '') &&
+            location.hostname === this.hostname) {
             var target = $(this.hash);
             target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
             if (target.length) {
@@ -82,51 +77,48 @@ export const useAdminScripts = () => {
       }
     };
 
-    // 5. Initialiser Chart.js
+    // 5. Initialiser Chart.js (Optionnel, gardé si tu veux faire tes propres charts plus tard)
     const initChartJS = () => {
       if (window.Chart) {
         console.log('✅ Chart.js loaded');
-        // Chart.js est maintenant disponible
       }
-    };
-
-    // 6. Initialiser Chart Area Demo
-    const initChartAreaDemo = () => {
-      console.log('✅ Chart Area Demo loaded');
-      // Le script chart-area-demo.js s'exécute automatiquement
-    };
-
-    // 7. Initialiser Chart Pie Demo
-    const initChartPieDemo = () => {
-      console.log('✅ Chart Pie Demo loaded');
-      // Le script chart-pie-demo.js s'exécute automatiquement
     };
 
     // Charger tous les scripts dans l'ordre
     const loadAllScripts = () => {
-      console.log('🚀 Loading SB Admin 2 scripts...');
-
-      // 1. jQuery (doit être chargé en premier)
-      loadScript('/adminAssets/vendor/jquery/jquery.min.js', () => {
+      const loadAfterJQuery = () => {
         // 2. Bootstrap (dépend de jQuery)
         loadScript('/adminAssets/vendor/bootstrap/js/bootstrap.bundle.min.js', () => {
           initBootstrap();
-          
+
           // 3. jQuery Easing (dépend de jQuery)
           loadScript('/adminAssets/vendor/jquery-easing/jquery.easing.min.js', () => {
             initJQueryEasing();
-            
+
             // 4. SB Admin 2 (dépend de jQuery et Bootstrap)
             loadScript('/adminAssets/js/sb-admin-2.min.js', initSBAdmin2);
-            
-            // 5. Chart.js (peut être chargé en parallèle)
-            loadScript('/adminAssets/vendor/chart.js/Chart.min.js', initChartJS);
-            
-            // 6. Chart Demos (dépendent de Chart.js)
-            loadScript('/adminAssets/js/demo/chart-area-demo.js', initChartAreaDemo);
-            loadScript('/adminAssets/js/demo/chart-pie-demo.js', initChartPieDemo);
+
+            // 5. Chart.js (Chargé mais SANS les démos automatiques)
+            loadScript('/adminAssets/vendor/chart.js/Chart.min.js', () => {
+              initChartJS();
+              // J'ai supprimé le bloc "loadDemos" ici pour éviter l'erreur "t is null"
+            });
           });
         });
+      };
+
+      // 1. jQuery (doit être chargé en premier)
+      loadScript('/adminAssets/vendor/jquery/jquery.min.js', () => {
+        if (window.jQuery) {
+          loadAfterJQuery();
+        } else {
+          const checkJq = setInterval(() => {
+            if (window.jQuery) {
+              clearInterval(checkJq);
+              loadAfterJQuery();
+            }
+          }, 100);
+        }
       });
     };
 
@@ -135,8 +127,6 @@ export const useAdminScripts = () => {
 
     // Nettoyage quand le composant est démonté
     return () => {
-      console.log('🧹 Cleaning up SB Admin 2 scripts...');
-      
       // Nettoyer les événements jQuery
       if (window.$) {
         try {
@@ -147,12 +137,12 @@ export const useAdminScripts = () => {
           console.warn('Error during jQuery cleanup:', error);
         }
       }
-      
+
       // Réinitialiser les classes du body
       if (document.body) {
         document.body.classList.remove('sidebar-toggled');
       }
-      
+
       // Réinitialiser la sidebar
       const sidebar = document.querySelector('.sidebar');
       if (sidebar) {

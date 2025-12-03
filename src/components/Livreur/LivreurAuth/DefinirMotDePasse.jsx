@@ -9,13 +9,12 @@ const DefinirMotDePasse = () => {
   });
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState("");
-  const [message, setMessage] = useState({ type: "", text: "" });
+  // const [message, setMessage] = useState({ type: "", text: "" }); // Pas utilisé dans le code fourni, mais je le laisse au cas où
 
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Récupérer le token et l'email depuis l'URL
     const searchParams = new URLSearchParams(location.search);
     const urlToken = searchParams.get('token');
     const urlEmail = searchParams.get('email');
@@ -50,7 +49,6 @@ const DefinirMotDePasse = () => {
         cancelButtonText: 'Fermer'
       }).then((result) => {
         if (result.isConfirmed) {
-          // Rediriger vers la page de connexion
           navigate('/connexion');
         }
       });
@@ -78,12 +76,14 @@ const DefinirMotDePasse = () => {
     }
   };
 
+  // --- MODIFICATION ICI : Validation simplifiée ---
   const validateForm = () => {
     if (!formData.password || !formData.confirmPassword) {
       showErrorAlert("Veuillez remplir tous les champs");
       return false;
     }
 
+    // On garde uniquement la vérification de la longueur
     if (formData.password.length < 6) {
       showErrorAlert("Le mot de passe doit contenir au moins 6 caractères");
       return false;
@@ -94,13 +94,8 @@ const DefinirMotDePasse = () => {
       return false;
     }
 
-    // Validation de la force du mot de passe
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
-    if (!passwordRegex.test(formData.password)) {
-      showErrorAlert("Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial");
-      return false;
-    }
-
+    // SUPPRIMÉ : La validation Regex complexe a été retirée
+    
     return true;
   };
 
@@ -133,9 +128,8 @@ const DefinirMotDePasse = () => {
 
       if (data.success) {
         showSuccessAlert(data.message);
-        // Réinitialiser le formulaire
         setFormData({
-          email: formData.email, // Garder l'email en readonly
+          email: formData.email,
           password: "",
           confirmPassword: ""
         });
@@ -150,25 +144,16 @@ const DefinirMotDePasse = () => {
     }
   };
 
+  // --- MODIFICATION ICI : Calcul de force simplifié ---
+  // Juste pour donner un feedback visuel simple basé sur la longueur
   const getPasswordStrength = (password) => {
     if (!password) return { strength: 0, text: "", color: "" };
     
-    let strength = 0;
-    if (password.length >= 6) strength += 1;
-    if (/[a-z]/.test(password)) strength += 1;
-    if (/[A-Z]/.test(password)) strength += 1;
-    if (/[0-9]/.test(password)) strength += 1;
-    if (/[@$!%*?&]/.test(password)) strength += 1;
+    const length = password.length;
 
-    const strengths = [
-      { text: "Très faible", color: "#dc3545" },
-      { text: "Faible", color: "#fd7e14" },
-      { text: "Moyen", color: "#ffc107" },
-      { text: "Fort", color: "#20c997" },
-      { text: "Très fort", color: "#198754" }
-    ];
-
-    return strengths[strength - 1] || { text: "", color: "" };
+    if (length < 6) return { strength: 1, text: "Trop court", color: "#dc3545" }; // Rouge
+    if (length < 8) return { strength: 3, text: "Moyen", color: "#ffc107" };     // Jaune
+    return { strength: 5, text: "Bon", color: "#198754" };                        // Vert
   };
 
   const passwordStrength = getPasswordStrength(formData.password);
@@ -177,18 +162,16 @@ const DefinirMotDePasse = () => {
     <div className="container-fluid px-4">
       <div className="row justify-content-center">
         <div className="col-lg-6 col-md-8">
-          {/* En-tête */}
           <div className="text-center mb-5">
             <div className="bg-primary rounded-circle p-3 shadow d-inline-flex mb-3">
               <i className="fas fa-lock text-white fa-2x"></i>
             </div>
             <h1 className="h3 mb-2 fw-bold text-dark">Définir votre mot de passe</h1>
             <p className="text-muted">
-              Créez un mot de passe sécurisé pour votre compte livreur
+              Créez un mot de passe simple pour votre compte livreur
             </p>
           </div>
 
-          {/* Carte du formulaire */}
           <div className="card border-0 shadow-lg rounded-3 overflow-hidden">
             <div className="card-header bg-gradient-primary py-4">
               <div className="d-flex align-items-center justify-content-center">
@@ -198,7 +181,7 @@ const DefinirMotDePasse = () => {
                 <div>
                   <h5 className="mb-0 text-white fw-bold">Sécurité du compte</h5>
                   <small className="text-white text-opacity-80">
-                    Protégez votre compte avec un mot de passe fort
+                    Définissez votre mot de passe
                   </small>
                 </div>
               </div>
@@ -206,7 +189,7 @@ const DefinirMotDePasse = () => {
             
             <div className="card-body p-4 p-md-5">
               <form onSubmit={handleSubmit}>
-                {/* Champ Email (readonly) */}
+                {/* Champ Email */}
                 <div className="mb-4">
                   <label className="form-label fw-semibold text-dark">
                     <i className="fas fa-envelope me-2 text-primary"></i>
@@ -224,9 +207,6 @@ const DefinirMotDePasse = () => {
                       style={{ cursor: 'not-allowed' }}
                     />
                   </div>
-                  <small className="form-text text-muted">
-                    Cet email est associé à votre compte et ne peut pas être modifié
-                  </small>
                 </div>
 
                 {/* Champ Nouveau mot de passe */}
@@ -246,12 +226,12 @@ const DefinirMotDePasse = () => {
                       value={formData.password}
                       onChange={handleChange}
                       required
-                      minLength="6"
-                      placeholder="Entrez votre nouveau mot de passe"
+                      minLength="6" // HTML validation simple
+                      placeholder="Entrez votre mot de passe"
                     />
                   </div>
                   
-                  {/* Indicateur de force du mot de passe */}
+                  {/* Indicateur de force simplifié */}
                   {formData.password && (
                     <div className="mt-2">
                       <div className="progress" style={{ height: '6px' }}>
@@ -264,18 +244,19 @@ const DefinirMotDePasse = () => {
                         ></div>
                       </div>
                       <small style={{ color: passwordStrength.color }}>
-                        {passwordStrength.text && `Force: ${passwordStrength.text}`}
+                        {passwordStrength.text && `Niveau: ${passwordStrength.text}`}
                       </small>
                     </div>
                   )}
 
+                  {/* --- MODIFICATION ICI : Texte d'aide simplifié --- */}
                   <small className="form-text text-muted">
                     <i className="fas fa-info-circle me-1"></i>
-                    Minimum 6 caractères avec majuscule, minuscule, chiffre et caractère spécial
+                    Minimum 6 caractères.
                   </small>
                 </div>
 
-                {/* Champ Confirmation mot de passe */}
+                {/* Champ Confirmation */}
                 <div className="mb-4">
                   <label className="form-label fw-semibold text-dark">
                     <i className="fas fa-key me-2 text-primary"></i>
@@ -293,11 +274,10 @@ const DefinirMotDePasse = () => {
                       onChange={handleChange}
                       required
                       minLength="6"
-                      placeholder="Confirmez votre mot de passe"
+                      placeholder="Confirmez le mot de passe"
                     />
                   </div>
                   
-                  {/* Indicateur de correspondance */}
                   {formData.confirmPassword && (
                     <small 
                       className={`form-text ${
@@ -312,28 +292,25 @@ const DefinirMotDePasse = () => {
                           : 'fa-times-circle'
                       } me-1`}></i>
                       {formData.password === formData.confirmPassword 
-                        ? 'Les mots de passe correspondent' 
-                        : 'Les mots de passe ne correspondent pas'
+                        ? 'Identique' 
+                        : 'Différent'
                       }
                     </small>
                   )}
                 </div>
 
-                {/* Conseils de sécurité */}
+                {/* Conseils simplifiés */}
                 <div className="alert alert-info border-0 rounded-2 mb-4">
                   <h6 className="alert-heading mb-2">
                     <i className="fas fa-shield-alt me-2"></i>
-                    Conseils de sécurité
+                    Conseil
                   </h6>
                   <ul className="mb-0 ps-3" style={{ fontSize: '0.875rem' }}>
                     <li>Utilisez au moins 8 caractères</li>
-                    <li>Mélangez lettres, chiffres et symboles</li>
-                    <li>Évitez les mots du dictionnaire</li>
-                    <li>Ne réutilisez pas d'anciens mots de passe</li>
+                    <li>Choisissez un mot de passe facile à retenir pour vous</li>
                   </ul>
                 </div>
 
-                {/* Boutons d'action */}
                 <div className="d-grid gap-3">
                   <button
                     type="submit"
@@ -346,12 +323,12 @@ const DefinirMotDePasse = () => {
                           className="spinner-border spinner-border-sm me-2"
                           role="status"
                         ></span>
-                        Définition en cours...
+                        Enregistrement...
                       </>
                     ) : (
                       <>
                         <i className="fas fa-save me-2"></i>
-                        Définir le mot de passe
+                        Enregistrer
                       </>
                     )}
                   </button>
@@ -362,43 +339,27 @@ const DefinirMotDePasse = () => {
                     onClick={() => navigate('/')}
                   >
                     <i className="fas fa-home me-2"></i>
-                    Retour à l'accueil
+                    Accueil
                   </button>
                 </div>
               </form>
             </div>
           </div>
-
-          {/* Informations supplémentaires */}
-          <div className="text-center mt-4">
-            <p className="text-muted small">
-              <i className="fas fa-clock me-1"></i>
-              Ce lien est valable pendant 24 heures
-            </p>
-            <p className="text-muted small">
-              <i className="fas fa-question-circle me-1"></i>
-              Besoin d'aide ? <a href="/contact" className="text-primary">Contactez le support</a>
-            </p>
-          </div>
         </div>
       </div>
 
-      {/* Styles CSS */}
       <style jsx>{`
         .bg-gradient-primary {
           background: linear-gradient(135deg, #2663EB 0%, #1e4fcf 100%);
         }
-        
         .form-control:focus {
           border-color: #2663EB;
           box-shadow: 0 0 0 0.2rem rgba(38, 99, 235, 0.15);
         }
-        
         .progress {
           background-color: #e9ecef;
           border-radius: 4px;
         }
-        
         .progress-bar {
           border-radius: 4px;
           transition: width 0.3s ease;
